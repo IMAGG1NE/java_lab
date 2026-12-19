@@ -5,18 +5,35 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * Неизменяемая запись о банковской операции.
+ * Идентификатор и время создания присваиваются автоматически.
+ */
 public final class Transaction {
+    // Потокобезопасный счётчик для выдачи уникальных идентификаторов транзакций
     private static final AtomicLong ID_GENERATOR = new AtomicLong(1);
+    // Формат даты и времени для вывода в журнал и файл
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
 
     private final long id;
     private final LocalDateTime timestamp;
     private final TransactionType type;
+    // Идентификатор отправителя (null при пополнении)
     private final Integer fromAccountId;
+    // Идентификатор получателя (null при снятии)
     private final Integer toAccountId;
     private final BigDecimal amount;
     private final TransactionStatus status;
 
+    /**
+     * Создание записи о транзакции с автоматическим назначением ID и времени операции.
+     *
+     * @param type          тип операции
+     * @param fromAccountId идентификатор счёта отправителя (null для DEPOSIT)
+     * @param toAccountId   идентификатор счёта получателя (null для WITHDRAW)
+     * @param amount        сумма операции
+     * @param status        итоговый статус выполнения операции
+     */
     public Transaction(TransactionType type,
                        Integer fromAccountId,
                        Integer toAccountId,
@@ -59,6 +76,7 @@ public final class Transaction {
         return status;
     }
 
+    // Форматирование записи транзакции в одну строку для вывода в консоль и файл
     @Override
     public String toString() {
         String details = switch (type) {
